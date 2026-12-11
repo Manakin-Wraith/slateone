@@ -52,8 +52,7 @@ real page. Needs a product-owner pass on:
 - [ ] Security/compliance claims (encryption, retention, model-training use of
   scripts) — flagged as highest-risk item to get wrong, needs legal/infra sign-off
 - [ ] Support contact channel (email / chat / help center link)
-- [ ] Once resolved, build the actual FAQ page/section and add it to `App.tsx` (no
-  `AppState` entry or route exists for it yet)
+- [x] Build the FAQ page (`components/FAQ.tsx`, `AppState.FAQ`).
 
 ## Legacy code cleanup
 
@@ -62,9 +61,7 @@ real page. Needs a product-owner pass on:
   component: re-integrate into the landing page, or delete.
 - [ ] `vite.config.ts` / README still reference a vestigial `GEMINI_API_KEY` from the
   AI Studio origin — confirm nothing depends on it and remove the references.
-- [ ] Update `CLAUDE.md`'s architecture note — it still describes the old
-  `createPaymentLead`/legacy-Yoco flow as "legacy but still in the code"; that code
-  was actually deleted in the 2026-07-16 pricing change. Doc is out of date.
+- [x] Update `CLAUDE.md`'s architecture note to match the current pricing flow.
 
 ## Marketing / content
 

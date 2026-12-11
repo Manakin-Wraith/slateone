@@ -20,13 +20,15 @@ Requires `.env.local` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. (Th
 
 ## Architecture
 
-**No router.** `App.tsx` switches between views via the `AppState` enum in `types.ts` (LANDING / PRIVACY_POLICY / TERMS_OF_SERVICE). The landing page is a vertical stack of section components rendered in order: `Hero → IndustryReality → OperatingLayer → SystemArchitecture → BuiltFor → Pricing → Footer`. Several components in `components/` (Agitation, Features, HowItWorks, SeeItInAction, StrategicClose, Founder, Survey) are from earlier page iterations and are not currently mounted — check `App.tsx` before assuming a component is live.
+**No router.** `App.tsx` switches between views via the `AppState` enum in `types.ts` (LANDING / PRIVACY_POLICY / TERMS_OF_SERVICE / FAQ). The landing page is a vertical stack of section components rendered in order: `Hero → IndustryReality → OperatingLayer → BuiltFor → Pricing → Footer`. Several components in `components/` (Agitation, Features, SeeItInAction, StrategicClose, Founder, Survey) are from earlier page iterations and are not currently mounted — check `App.tsx` before assuming a component is live.
 
-**Tailwind is loaded via CDN, not a build step.** The theme (custom colors `charcoal`, `neon` #E3FF00, `cyan`, `paper`, `slate-black`, `soft-grey`; fonts `display`=Space Grotesk, `mono`=Courier Prime, `sans`=Inter) is configured in an inline `<script>` in `index.html`. There is no `tailwind.config.js` — theme changes go in `index.html`.
+**Tailwind is loaded via CDN, not a build step.** It is configured in an inline `<script>` in `index.html` (only the `sans` = Inter font is extended; components otherwise use stock Tailwind colors, mainly `slate` and `amber`). There is no `tailwind.config.js` — theme changes go in `index.html`.
+
+**Keep the `business-profile-verification` meta tag in `index.html`'s `<head>`.** It verifies ownership of slateone.studio with an external service.
 
 **All data access is in `lib/supabase.ts`.** Two Supabase tables:
-- `waitlist` — email signup + post-signup survey fields; duplicate emails surface as error code `23505` → `already_registered`.
-- `payment_leads` — conversion funnel tracking with status flow `intent → redirected → completed | abandoned` and a generated `tracking_id` (`sl_<timestamp>_<rand>`). Current live flow is a single $49/month plan paid via a Wise payment link (`createSubscriptionLead`); the older Yoco R49/R249 flow (`createPaymentLead`, `PaymentModal`, `TierSelectionModal`) is legacy but still in the code.
+- `waitlist` — email signup + post-signup survey fields; duplicate emails surface as error code `23505` → `already_registered`. Only the unmounted `StrategicClose` and `Survey` components write to it.
+- `payment_leads` — conversion funnel tracking with status flow `intent → redirected → completed | abandoned` and a generated `tracking_id` (`sl_<timestamp>_<rand>`). `Pricing` → `TierSelectionModal` → `createPricingLead` captures the email (best-effort), then redirects to app signup with `plan` (`tier_1` Project / `tier_2` Studio 3, 6, 12) and `billing_period`. Prices are in ZAR and hardcoded in `Pricing.tsx`, `TierSelectionModal.tsx` and `lib/supabase.ts` — change all three together.
 
 **Supabase backend** (`supabase/`):
 - `functions/send-waitlist-confirmation/` — Deno edge function that sends persona-based confirmation emails via Resend (professional/student/other, chosen from the survey `role`). Invoked from `lib/supabase.ts` after survey completion; email failure is intentionally non-blocking.
