@@ -5,54 +5,49 @@ Working list of features, iterations, and cleanup still to do on the landing sit
 
 ## Pricing & billing
 
-- [ ] **App-repo: wire up monthly + annual PayFast billing for Team License.**
-  `docs/pricing-model-change-spec.md` §6 only has a PayFast form for the old
-  annual-only plan (`frequency=6`, `amount=1850`, `item_name=Tier_2_Annual`). Since
-  the 2026-07-30 change (see `components/Pricing.tsx`), the Team License is monthly
-  by default (R1,850/mo + R150/seat/mo) with an annual option (R18,500/yr +
-  R1,500/seat/yr, 2 months free). Need a monthly subscription form
-  (`frequency=3`, `amount=1850`) alongside the existing annual one, and the seat
-  charge needs a matching monthly/annual split.
-- [ ] **App-repo: handle the new `billing_period` query param.** The signup redirect
-  now sends `...&plan=tier_2&billing_period=monthly|annual...` (see
-  `lib/supabase.ts::createPricingLead`). Confirm `/api/auth/set-plan` (or whatever
-  reads the query string) persists this against `signup_plan` / `profiles`, and that
-  the annual discount is actually applied at checkout, not just displayed on the
-  landing page.
-- [ ] **App-repo: widen `profiles.subscription_plan` CHECK constraint.** Still open
-  from the 2026-07-16 tier change — needs `tier_1_pay_per_breakdown` /
-  `tier_2_annual_team` (or renamed `tier_2_team`) allowed values.
-- [ ] **Decide on a persistent "team" naming update.** Card copy, modal copy, and TOS
-  now say "Team License" instead of "Annual Team License" — but `signup_plan` id in
-  the app repo is still documented as `tier_2_annual_team`. Either rename it or
-  confirm it's just an internal id that doesn't need to match the public label.
-- [ ] Enforce Tier 1 (Pay-Per-Breakdown) team-feature exclusions server-side (invites,
-  department workspaces, cross-department threads, item tracking, access control) —
+Current offer: Project (R2,250 per breakdown) and Studio, prepaid for 3 months
+(R5,500, 1 seat), 6 months (R9,500, 2 seats) or 12 months (R18,500, 3 seats).
+Extra seats are R250/month, charged flat per term (R750 / R1,500 / R3,000).
+
+- [ ] **App-repo: wire up PayFast billing for the three Studio terms**, including
+  renewal and the flat extra-seat charge per term.
+  `docs/pricing-model-change-spec.md` §6 still describes the old annual-only form.
+- [ ] **App-repo: handle the `billing_period` query param**
+  (`3month|6month|annual`, see `lib/supabase.ts::createPricingLead`). Confirm
+  `/api/auth/set-plan` (or whatever reads the query string) persists it and that
+  checkout charges the matching amount.
+- [ ] **App-repo: widen `profiles.subscription_plan` CHECK constraint.** Needs
+  `tier_1_pay_per_breakdown` and `tier_2_team` (ids per the `lib/supabase.ts`
+  comment; older notes say `tier_2_annual_team`, so confirm which the app uses).
+- [ ] Enforce Project (Tier 1) team-feature exclusions server-side (invites,
+  department workspaces, cross-department threads, item tracking, access control),
   flagged in the 2026-07-16 changelog as still outstanding on the app side.
 
 ## Legal / compliance copy
 
-- [ ] `TermsOfService.tsx` §6 mentions a "third-party payment provider" generically —
-  confirm PayFast is named (or intentionally left generic) once the app-side
-  integration is live.
-- [ ] Refund/cancellation policy referenced in TOS §6.4 ("Refund Policy") — confirm
+- [ ] **Check the cancellation and renewal promise.** TOS §6.2 and the FAQ page say
+  Studio plans renew automatically and can be cancelled at any time. A July draft
+  note in `docs/landing-faq.md` says the app had no self-serve cancel and that
+  renewals were charged manually. Confirm how it works today.
+- [ ] Refund/cancellation policy referenced in TOS §6.4 ("Refund Policy"): confirm
   this policy exists somewhere linkable, or write it.
+- [ ] TOS §6.3 says "third-party payment provider" while the FAQ names PayFast.
+  Confirm whether the TOS should name it too.
+- [x] Delete the stale standalone terms file in `public/` (old plan names). The
+  in-app terms (`components/TermsOfService.tsx`) are the only copy now.
 
-## FAQ page (`docs/landing-faq.md`)
+## FAQ page
 
-Draft is written but has 12 unresolved `⚠️ Confirm` items before it can ship as a
-real page. Needs a product-owner pass on:
-- [ ] Supported script formats (PDF-only vs. also `.fdx`/Fountain)
-- [ ] Realistic breakdown turnaround time to quote
-- [ ] Team seat roles/permissions (what a teammate can/can't do)
-- [ ] Accepted payment methods, regions, billing cadence (now needs monthly/annual
-  language added once decided)
-- [ ] Whether a free trial exists (currently: no — confirm this stays final)
-- [ ] Cancellation/refund policy specifics
-- [ ] Security/compliance claims (encryption, retention, model-training use of
-  scripts) — flagged as highest-risk item to get wrong, needs legal/infra sign-off
-- [ ] Support contact channel (email / chat / help center link)
-- [x] Build the FAQ page (`components/FAQ.tsx`, `AppState.FAQ`).
+The page is built (`components/FAQ.tsx`, `AppState.FAQ`), so these are claims it
+already makes that still need a product-owner or legal check.
+- [ ] Script formats (says PDF and `.fdx`, not Fountain)
+- [ ] Turnaround time (says a 100-page script typically takes 10-15 minutes)
+- [ ] Team roles and permissions (says Viewer/Member/Admin/Owner)
+- [ ] Payment methods (says PayFast: cards, Instant EFT, SnapScan, Zapper)
+- [ ] No free trial: confirm this stays final
+- [ ] Security, data and model-training claims (highest risk to get wrong, needs
+  legal/infra sign-off; re-check Google's Gemini API terms periodically)
+- [ ] Confirm `hello@slateone.studio` is monitored as the support contact
 
 ## Legacy code cleanup
 
@@ -65,20 +60,16 @@ real page. Needs a product-owner pass on:
 
 ## Marketing / content
 
-- [ ] `docs/pitch-deck.md` / `SlateOne_Pitch_Deck_v1.html` / `.pdf` — confirm these
-  reflect current pricing (Project / Studio 3, 6, 12) before sharing externally; they
-  likely still show the old annual-only number.
+- [ ] **Update pricing in the sales docs before sharing externally:**
+  `docs/pitch-deck.md`, `docs/pitch-deck-design-brief.md`,
+  `docs/SlateOne_Pitch_Deck_v1.html` / `.pdf` and
+  `docs/app-repo-handoff-pricing.md` use "Pay-Per-Breakdown" / "Team License" and
+  old prices (PDF not checked separately).
 - [ ] **Install the Meta Pixel on slateone.studio.** Blocked on the Pixel ID from
   Events Manager (Business Manager → Events Manager → Data Sources) — the Ad
   Account ID (`206300442416906`) is a different object and won't work. User is
   currently sorting out the Meta ad accounts; once the Pixel ID is in hand, drop
   the base pixel snippet into `index.html` (no other integration work needed).
-- [ ] `docs/app-repo-handoff-pricing.md` and `docs/pitch-deck.md` still use the
-  Pay-Per-Breakdown/Team License names and older R450/R150 numbers (pre-existing
-  drift from before the 2026-08-19 Studio commitment-ladder rename) — need both
-  the naming update (Project/Studio 3/6/12) and a numbers reconciliation pass.
-  `public/TERMS OF SERVICE FOR SLATEONE STUDIO.md` (the standalone legal doc,
-  separate from `components/TermsOfService.tsx`) is similarly stale.
 
 ## Engineering / infra
 
